@@ -8,28 +8,34 @@ extends Node2D
 ##   o documento   c café    B caixa com documento    K caixa com café
 ##   b bug  t telefone  e e-mail  i impressora   p/P colegas
 ##   1 2 3 tarefas   A bebedouro (salva)   S início   F ponto (saída)
-##   n freira que abençoa
+##   h RH  g financeiro  k contador (colegas)   x boleto  z leão do imposto   4 5 tarefas
+##   s cofre  w estante  m mural   n freira que abençoa
 ##   D mesa   v planta   q quadro   r lousa   l luminária
 
 const T := 16
-const MIN_POR_SEG := 4.0          # minutos do jogo por segundo real
+const MIN_POR_SEG := 3.0          # minutos do jogo por segundo real
 const INICIO := 8 * 60.0
 const FIM := 18 * 60.0
-const NOMES := {1: "chamados", 2: "impressora", 3: "phishing"}
+const NOMES := {1: "chamados", 2: "impressora", 3: "phishing", 4: "boletos", 5: "balancete"}
+const ACOES := {1: "atender chamados", 2: "consertar a impressora", 3: "caçar phishing", 4: "conferir boletos", 5: "fechar o balancete"}
 const PAPOS := {
 	"colega1": ["Tem um minutinho?", "Você que é da TI, né?", "Meu PC tá lento...", "Arruma meu celular também?"],
+	"rh": ["Já fez o treinamento obrigatório?", "Faltou bater 1 minuto no ponto!", "Vamos dar um feedback rapidinho?", "Tem dinâmica de grupo hoje!"],
+	"financeiro": ["Cadê a nota fiscal disso?", "Não tem verba. Nem pra dizer não.", "Monitor novo? Ano que vem...", "Quem aprovou esse mouse?"],
+	"contador": ["Não bate por 1 centavo!", "Agora não, é fechamento!", "Débito é na esquerda, viu?", "O SPED caiu. É com você?"],
 	"colega2": ["Já reiniciei, juro!", "A internet caiu ou é só aqui?", "Não mexi em nada!", "Sumiu tudo da minha tela!"],
 }
 const PLACAS := [
-	[20, "DIAS SEM INCIDENTE: 0"], [49, "JÁ TENTOU REINICIAR?"], [78, "SENHA NO POST-IT, NÃO!"], [90, "NÃO CHUTE A IMPRESSORA"],
-	[120, "O IOGURTE TEM DONO"], [141, "WI-FI: A SENHA DE SEMPRE"], [166, "SERVIDOR NÃO É CABIDE"], [184, "NÃO DESLIGUE. SÉRIO."], [199, "SAÍDA (EM TESE)"],
+	[20, "DIAS SEM INCIDENTE: 0"], [49, "SORRIA, VOCÊ ESTÁ NO RH"], [66, "FUNCIONÁRIO DO MÊS: O CAFÉ"], [90, "NÃO CHUTE A IMPRESSORA"],
+	[132, "VERBA? QUE VERBA?"], [148, "FIADO SÓ AMANHÃ"], [177, "O IOGURTE TEM DONO"], [187, "WI-FI: A SENHA DE SEMPRE"],
+	[205, "SILÊNCIO: FECHAMENTO"], [222, "CUIDADO COM O LEÃO"], [246, "SERVIDOR NÃO É CABIDE"], [264, "NÃO DESLIGUE. SÉRIO."], [280, "SAÍDA (EM TESE)"],
 ]
 const PENSAMENTOS := [
 	"Na minha máquina funciona...", "Se ninguém ligar, eu almoço.", "É sempre o cabo.", "Será que é DNS?", "Hoje não é dia de deploy.",
 	"Fico parado que não me veem.", "Será que eu tenho cara de Rogério?", "Tá escrito MARCIO no crachá...", "Formatar resolve. Quase sempre.",
 ]
-const ZONAS := [[0, "Recepção"], [35, "Baias"], [75, "Impressoras"], [115, "Copa"], [151, "Sala dos servidores"], [197, "Reta final"]]
-const CORES := ["ffffff", "e2f0ff", "f2e6ff", "fff0d0", "d8dfe0", "ffe4dc"]
+const ZONAS := [[0, "Recepção"], [35, "RH"], [75, "Impressoras"], [115, "Financeiro"], [155, "Copa"], [191, "Contabilidade"], [231, "Sala dos servidores"], [277, "Reta final"]]
+const CORES := ["ffffff", "f4e0f6", "e2f0ff", "dcf4e0", "fff0d0", "f6e4cc", "d8dfe0", "ffe4dc"]
 
 var mapa: PackedStringArray = []
 var largura := 0
@@ -177,18 +183,18 @@ func _montar() -> void:
 						docs_total += 1
 					cx.position = pe + Vector2(0, -8)
 					_mundo.add_child(cx)
-				"b", "t", "e", "i":
+				"b", "t", "e", "i", "x", "z":
 					var ini := Inimigo.new()
 					ini.fase = self
-					ini.tipo = {"b": "bug", "t": "telefone", "e": "email", "i": "impressora"}[mapa[y][x]]
+					ini.tipo = {"b": "bug", "t": "telefone", "e": "email", "i": "impressora", "x": "boleto", "z": "leao"}[mapa[y][x]]
 					ini.position = pe
 					_mundo.add_child(ini)
-				"p", "P":
-					var nome := "colega1" if mapa[y][x] == "p" else "colega2"
+				"p", "P", "h", "g", "k":
+					var nome: String = {"p": "colega1", "P": "colega2", "h": "rh", "g": "financeiro", "k": "contador"}[mapa[y][x]]
 					var s := _enfeite(nome, pe, 2, 3)
 					s.flip_h = true
 					_colegas.append({"s": s, "nome": nome, "pos": pe, "espera": 0.0})
-				"1", "2", "3":
+				"1", "2", "3", "4", "5":
 					var n := int(mapa[y][x])
 					var s := _enfeite("tarefa%d" % n, pe, 2)
 					_superficie(pe, 46, 24)
@@ -212,17 +218,24 @@ func _montar() -> void:
 				"D":
 					_enfeite("mesa", pe)
 					_superficie(pe, 46, 24)
+				"s": _enfeite("cofre", pe)
+				"w": _enfeite("estante", pe)
+				"m": _enfeite("mural", pe - Vector2(8, 0))
 				"v": _enfeite("planta", pe)
 				"q": _enfeite("quadro", pe - Vector2(8, 0))
 				"r": _enfeite("lousa", pe - Vector2(8, 0))
 				"l": _enfeite("luminaria", pe)
-	for pl in PLACAS:
-		var lb := Jogo.texto(pl[1], 7, Color("3a3048"))
+	var avisos := PLACAS.map(func(q): return [q[0], q[1], false])
+	for z in ZONAS:
+		if z[0] > 0:
+			avisos.append([z[0] + 4, z[1].to_upper(), true])      # placa azul na entrada do setor
+	for pl in avisos:
+		var lb := Jogo.texto(pl[1], 9 if pl[2] else 7, Color.WHITE if pl[2] else Color("3a3048"))
 		lb.add_theme_constant_override("outline_size", 0)
 		var tam := lb.get_minimum_size() + Vector2(12, 0)
 		tam.x = maxf(tam.x, 60)
-		var moldura := Jogo.painel(Rect2(pl[0] * T - tam.x / 2, 142, tam.x, 17), Color("fff6d8"))
-		moldura.get_theme_stylebox("panel").border_color = Color("c8584e")
+		var moldura := Jogo.painel(Rect2(pl[0] * T - tam.x / 2, 142, tam.x, 17), Color("3f62a8") if pl[2] else Color("fff6d8"))
+		moldura.get_theme_stylebox("panel").border_color = Color("f4ecd8") if pl[2] else Color("c8584e")
 		moldura.z_index = -12
 		add_child(moldura)
 		lb.size = Vector2(tam.x, 17)
@@ -413,12 +426,12 @@ func _interagir() -> void:
 			continue
 		tf.ex.position.y = tf.pos.y - 72 + sin(_t * 5) * 3
 		if absf(tf.pos.x - jogador.position.x) < 30 and absf(tf.pos.y - jogador.position.y) < 30 and jogador.is_on_floor():
-			_dica.text = "Aperte E: %s" % ["atender chamados", "consertar a impressora", "caçar phishing"][tf.n - 1]
+			_dica.text = "Aperte E: %s" % ACOES[tf.n]
 			_dica.visible = true
 			if Input.is_action_just_pressed("agir"):
 				_abrir_tarefa(tf)
 	if _saida.distance_to(jogador.position) < 22:
-		if feitas.size() == 3:
+		if feitas.size() == NOMES.size():
 			_terminar()
 		else:
 			var faltam := []
@@ -441,7 +454,7 @@ func _abrir_tarefa(tf: Dictionary) -> void:
 		minijogo = null
 		get_tree().paused = false
 		pontuar(300, tf.pos + Vector2(0, -50))
-		if feitas.size() == 3:
+		if feitas.size() == NOMES.size():
 			avisar("Tudo pronto! Corra para bater o ponto", Color("50be78")))
 	add_child(minijogo)
 	get_tree().paused = true
@@ -604,7 +617,7 @@ func _atualizar_hud() -> void:
 	_l.docs.text = "%d/%d" % [docs, docs_total]
 	_l.hora.text = _hora()
 	_l.hora.add_theme_color_override("font_color", Color("fa5a5a") if minutos >= FIM - 60 else Color.WHITE)
-	_l.tarefas.text = "Tarefas %d/3" % feitas.size()
+	_l.tarefas.text = "Tarefas %d/%d" % [feitas.size(), NOMES.size()]
 	_l.pontos.text = "%d pts" % pontos
 	# o céu acompanha o relógio: manhã, tarde, pôr do sol, noite
 	var k := clampf((minutos - INICIO) / (FIM - INICIO), 0, 1.2)

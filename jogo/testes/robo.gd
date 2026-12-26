@@ -50,7 +50,7 @@ func _physics_process(d: float) -> void:
 		set_physics_process(false)
 		await get_tree().create_timer(0.3).timeout
 		await foto("fim")
-		get_tree().quit(0 if fase.feitas.size() == 3 and fase.vidas > 0 else 1)
+		get_tree().quit(0 if fase.feitas.size() == Fase.NOMES.size() and fase.vidas > 0 else 1)
 		return
 	if _t > 400 or _t - _ult > 40:
 		print("TRAVOU em x=%.1f y=%.1f" % [j.position.x / 16, j.position.y / 16])
@@ -75,7 +75,7 @@ func _physics_process(d: float) -> void:
 	if j.position.x > _max + 4:
 		_max = j.position.x
 		_ult = _t
-	for x in [14, 58, 98, 129, 171, 205, 216]:
+	for x in [14, 48, 98, 124, 169, 201, 251, 285, 296]:
 		if j.position.x > x * 16: foto("x%03d" % x)
 	for tf in fase._tarefas:
 		if not fase.feitas.has(tf.n) and absf(tf.pos.x - j.position.x) < 20 and j.is_on_floor(): acao("agir", true)

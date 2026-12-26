@@ -14,7 +14,7 @@ Setas ou A/D andam, Shift corre, Espaço pula, E ou Enter faz a tarefa, Esc paus
 - `scripts/freira.gd`: frases, passeio e tempo de proteção das freiras. A letra n no mapa marca onde elas ficam.
 - `scripts/loira.gd`: velocidade, pedidos e desculpas dela. R e L no mapa marcam onde ela aparece.
 - `sons/rogerio.wav`: o grito. Pode trocar por uma gravação sua, com o mesmo nome.
-- `scripts/minijogo.gd`: os três minijogos.
+- `scripts/minijogo.gd`: os cinco minijogos.
 - `arte/`: imagens PNG. `jogador.png` tem 9 quadros de 24x32.
 - `ferramentas/`: scripts Python que geram arte, sons e fase. `gerar_fase.py` sobrescreve o `fase1.txt`.
 

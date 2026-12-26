@@ -1,8 +1,8 @@
 class_name Inimigo
 extends CharacterBody2D
-## Um script para os quatro tipos: bug, telefone, email e impressora.
+## Um script para todos os tipos: bug, boleto, leao (do imposto), telefone, email e impressora.
 
-const PONTOS := {"bug": 50, "telefone": 80, "email": 100, "impressora": 150}
+const PONTOS := {"bug": 50, "boleto": 60, "leao": 120, "telefone": 80, "email": 100, "impressora": 150}
 
 var tipo := "bug"
 var fase: Fase
@@ -34,8 +34,8 @@ func _physics_process(d: float) -> void:
 		return
 	_t += d
 	match tipo:
-		"bug":
-			velocity.x = _dir * 32
+		"bug", "boleto", "leao":
+			velocity.x = _dir * (52 if tipo == "leao" else 32)
 			velocity.y += 900 * d
 			_sp.frame = int(_t * 6) % 2
 			_sp.flip_h = _dir > 0

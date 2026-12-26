@@ -69,6 +69,9 @@ poses=['idle','idle2','run1','run2','run3','run4','pulo','queda','dano']
 folha('jogador',[pessoa(p,camisa=(58,64,84),gravata=None,calca=(70,104,160),oculos=False,fone=True) for p in poses])
 folha('colega1',[pessoa(p,pele=(150,98,70),cabelo=(35,28,34),camisa=(232,150,60),gravata=None,calca=(80,70,66),barba=True,caneca=True) for p in('idle','idle2')])
 folha('colega2',[pessoa(p,pele=(248,208,176),cabelo=(190,86,48),camisa=(90,176,140),gravata=None,calca=(60,54,80),oculos=True,longo=True,caneca=True) for p in('idle','idle2')])
+folha('rh',[pessoa(p,pele=(190,130,96),cabelo=(56,34,40),camisa=(150,96,190),gravata=None,calca=(60,56,80),longo=True,caneca=True) for p in('idle','idle2')])
+folha('financeiro',[pessoa(p,pele=(244,200,164),cabelo=(140,96,50),camisa=(120,190,140),gravata=(40,110,70),calca=(70,66,60),barba=True) for p in('idle','idle2')])
+folha('contador',[pessoa(p,pele=(236,190,150),cabelo=(70,60,64),camisa=(240,232,206),gravata=(150,60,50),calca=(90,74,60),oculos=True) for p in('idle','idle2')])
 folha('chefe',[pessoa(p,pele=(236,184,150),cabelo=(176,176,186),camisa=(60,60,76),gravata=(200,50,60),calca=(48,48,62),oculos=True) for p in('idle','idle2')])
 
 L=dict(pele=(250,212,182),cabelo=(250,208,84),camisa=(226,70,130),gravata=None,calca=(56,50,74),longo=True)
@@ -108,6 +111,15 @@ def boleto(f):
     for x in(7,13): r(d,x,7+f,4,4,(255,255,255)); r(d,x,8+f,2,3,INK)
     d.line((6,6+f,10,7+f),fill=INK); d.line((17,6+f,13,7+f),fill=INK)
     return contorno(im)
+def leao(f):
+    im,d=novo(24,24); J=(196,104,40); C=(246,190,92); k=f*2
+    r(d,6-k//2,19,4,3,C); r(d,14+k//2,19,4,3,C); r(d,7,14,10,6,C)
+    d.ellipse((3,1,20,17),fill=J); d.ellipse((5,0,18,18),fill=J); r(d,6,4,3,3,C); r(d,15,4,3,3,C)
+    d.ellipse((6,4,17,15),fill=C)
+    for x in(8,13): r(d,x,7,3,3,(255,255,255)); r(d,x,8,2,2,INK)
+    r(d,8,6,3,1,INK); r(d,13,6,3,1,INK); r(d,11,10,2,2,(120,50,40)); r(d,9,12,6,2,(130,30,40)); r(d,9,12,1,1,(255,255,255)); r(d,14,12,1,1,(255,255,255))
+    r(d,11,16,2,4,(200,50,60))
+    return contorno(im)
 def telefone(f):
     im,d=novo(24,24); c=(214,60,72); y=0 if f else 1
     r(d,5,11,14,9,c); r(d,3,17,18,4,esc(c)); 
@@ -132,7 +144,7 @@ def impressora(f):
     for x in(5,11): r(d,x,9,3,3,(255,255,255)); r(d,x,10,2,2,INK)
     r(d,17,10,3,2,(240,60,60) if f else (250,180,60))
     return contorno(im)
-for n,fn in(('bug',bug),('telefone',telefone),('email',email),('impressora',impressora)): folha(n,[fn(0),fn(1)])
+for n,fn in(('bug',bug),('boleto',boleto),('leao',leao),('telefone',telefone),('email',email),('impressora',impressora)): folha(n,[fn(0),fn(1)])
 im,d=novo(10,10); d.ellipse((1,1,8,8),fill=(245,245,250,255)); d.line((3,3,6,5),fill=(170,170,190)); d.line((3,6,5,7),fill=(170,170,190)); salva('bolinha',contorno(im))
 
 # ---- itens
@@ -211,6 +223,29 @@ def tarefa_notas(ok):
     else: r(d,20,4,2,4,(255,255,255)); r(d,20,9,2,2,(255,255,255))
     r(d,34,11,6,5,(60,60,80)); r(d,35,12,4,1,(90,230,130))
     return contorno(im)
+def tarefa_boletos(ok):
+    im,d=mesa(); n=2 if ok else 6
+    for i in range(n): r(d,7+(i*5)%3,14-i*2,14,2,(255,255,255) if i%2 else (240,150,150))
+    r(d,27,7,13,9,(70,70,88)); r(d,28,8,11,2,(170,220,170))
+    for x in(28,31,34,37): r(d,x,11,2,1,(230,230,230)); r(d,x,13,2,1,(230,230,230))
+    return contorno(im)
+def tarefa_balanco(ok):
+    im,d=mesa(); r(d,6,8,26,8,(150,60,50)); r(d,7,6,12,9,(255,252,238)); r(d,19,6,12,9,(250,244,226)); r(d,18,6,1,10,(150,140,130))
+    for y in(8,10,12): r(d,9,y,8,1,(120,130,170)); r(d,21,y,8,1,(80,170,110) if ok else (220,80,80))
+    r(d,36,10,5,6,(90,140,200)); r(d,37,6,1,4,(240,190,70)); r(d,39,5,1,5,(220,80,80))
+    return contorno(im)
+folha('tarefa4',[tarefa_boletos(0),tarefa_boletos(1)]); folha('tarefa5',[tarefa_balanco(0),tarefa_balanco(1)])
+im,d=novo(28,32); r(d,2,2,24,26,(96,104,124)); r(d,4,4,20,22,(126,136,156)); d.ellipse((9,9,18,18),fill=(200,206,218)); r(d,13,7,2,14,(70,76,96)); r(d,7,13,14,2,(70,76,96)); r(d,21,8,2,4,INK); r(d,21,18,2,4,INK); r(d,4,28,5,2,INK); r(d,19,28,5,2,INK); salva('cofre',contorno(im))
+im,d=novo(40,48); r(d,2,2,36,45,(150,104,70)); r(d,4,4,32,41,(96,66,48)); random.seed(3)
+for y in(4,18,32):
+    x=5
+    while x<33:
+        w=random.choice((3,4,4)); h=random.choice((10,11,12)); r(d,x,y+13-h,w,h,random.choice(((200,70,70),(70,120,180),(90,160,110),(220,180,90),(150,100,170)))); r(d,x+1,y+15-h,w-2,2,(255,250,235)); x+=w+1
+    r(d,3,y+13,34,1,(180,130,90))
+salva('estante',contorno(im))
+im,d=novo(40,30); r(d,1,1,38,28,(150,98,64)); r(d,3,3,34,24,(214,170,120))
+for x,y,c in((5,5,(255,244,150)),(27,6,(160,220,250)),(6,17,(250,180,200)),(28,17,(180,240,180))): r(d,x,y,7,7,c); r(d,x+1,y+2,5,1,(110,100,110)); r(d,x+1,y+4,4,1,(110,100,110))
+r(d,14,6,12,16,(255,255,255)); r(d,17,8,6,6,(240,190,150)); r(d,17,8,6,2,(84,52,38)); r(d,16,16,8,1,INK); d.line((16,19,18,20,23,18),fill=(240,180,50)); salva('mural',contorno(im))
 folha('tarefa1',[tarefa_email(0),tarefa_email(1)]); folha('tarefa2',[tarefa_impressora(0),tarefa_impressora(1)]); folha('tarefa3',[tarefa_notas(0),tarefa_notas(1)])
 im,d=mesa(); monitor(d,(120,200,190),8); r(d,10,5,8,1,(255,255,255)); r(d,10,7,11,1,(255,255,255)); r(d,30,13,10,3,(250,230,120)); salva('mesa',contorno(im))
 def bebedouro(on):

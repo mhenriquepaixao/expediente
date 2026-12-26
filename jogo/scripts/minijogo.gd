@@ -1,6 +1,6 @@
 class_name Minijogo
 extends CanvasLayer
-## Os três minijogos: 1 = chamados, 2 = impressora, 3 = phishing.
+## Minijogos: 1 = chamados, 2 = impressora, 3 = phishing, 4 = boletos, 5 = balancete.
 ## O relógio da fase continua andando enquanto a janela está aberta.
 
 signal concluido
@@ -26,6 +26,7 @@ var _tempo := 0.0
 var _marca := 0.0
 var _zona := 0.5
 var _igual := true
+var _resp := ""
 var _fim := false
 var _ordem := [0, 1, 2, 3]
 var _info: Label
@@ -41,7 +42,7 @@ func _ready() -> void:
 	esc.size = Vector2(480, 270)
 	add_child(esc)
 	add_child(Jogo.painel(Rect2(90, 62, 300, 150)))
-	_rotulo(["Atender chamados", "Consertar a impressora", "Caçar phishing"][tipo - 1], 18, 68, Color("ffce46"))
+	_rotulo(["Atender chamados", "Consertar a impressora", "Caçar phishing", "Conferir boletos", "Fechar o balancete"][tipo - 1], 18, 68, Color("ffce46"))
 	_info = _rotulo("", 12, 94)
 	_corpo = _rotulo("", 26, 118)
 	_passo = _rotulo("", 11, 190, Color("a9c7e8"))
@@ -81,7 +82,31 @@ func _nova() -> void:
 			_info.text = "O endereço da empresa é @expediente.com.br"
 			_passo.text = "<  É golpe        Confiável  >\n%d de %d" % [etapa + 1, TOTAL]
 			_passo.position.y = 174
+		4:
+			var v := randi_range(100, 9899) + randi_range(1, 99) / 100.0
+			_igual = randf() < 0.5
+			var o: float = v if _igual else v + [0.10, 1.0, 9.0, 90.0, -10.0].pick_random()
+			_corpo.add_theme_font_size_override("font_size", 20)
+			_corpo.text = "Pedido:  R$ %s\nBoleto:  R$ %s" % [_moeda(v), _moeda(o)]
+			_info.text = "O boleto bate com o pedido?"
+			_passo.text = "<  Não paga        Pode pagar  >\n%d de %d" % [etapa + 1, TOTAL]
+			_passo.position.y = 174
+		5:
+			var falta := randi_range(2, 9) * 50
+			var cred := randi_range(4, 30) * 50
+			var ops := [falta, falta + 50, falta - 50]
+			ops.shuffle()
+			_resp = ["esquerda", "cima", "direita"][ops.find(falta)]
+			_corpo.add_theme_font_size_override("font_size", 20)
+			_corpo.text = "Débito:  %d\nCrédito:  %d + ?" % [cred + falta, cred]
+			_info.text = "Quanto falta para o balancete bater?"
+			_passo.text = "<  %d          ^  %d          >  %d\n%d de %d" % [ops[0], ops[1], ops[2], etapa + 1, TOTAL]
+			_passo.position.y = 174
 	_area.queue_redraw()
+
+func _moeda(v: float) -> String:
+	var t := ("%.2f" % v).replace(".", ",")
+	return t.insert(t.length() - 6, ".") if t.length() > 6 else t
 
 func _process(d: float) -> void:
 	if _fim:
@@ -107,6 +132,8 @@ func acao_certa() -> String:
 	match tipo:
 		1: return _seq[_pos]
 		2: return "agir" if na_zona() else ""
+	if tipo == 5:
+		return _resp
 	return "direita" if _igual else "esquerda"
 
 func _input(ev: InputEvent) -> void:
@@ -127,6 +154,9 @@ func _input(ev: InputEvent) -> void:
 						Jogo.som("tecla", 1.0 + _pos * 0.08)
 						if _pos == _seq.size(): _acerto()
 					else: _falha()
+				elif tipo == 5:
+					if a == _resp: _acerto()
+					elif a != "baixo": _falha()
 				elif a == "esquerda" or a == "direita":
 					if (a == "direita") == _igual: _acerto()
 					else: _falha()
@@ -155,7 +185,7 @@ func _falha() -> void:
 	Jogo.som("erro")
 	errou.emit()
 	_nova()
-	_passo.text = "Ops! Lá se vão 10 minutos.\n" + _passo.text.get_slice("\n", 0)
+	_passo.text = _passo.text.get_slice("\n", 0) + "\nOps! Lá se vão 10 minutos."
 	_passo.position.y = 174
 
 func _desenhar() -> void:

@@ -22,7 +22,7 @@ func _ready() -> void:
 	await tecla("pausa")
 	print("voltou: ", not t.paused)
 	var f: Fase = t.current_scene
-	f.feitas = {1: true, 2: true, 3: true}
+	f.feitas = {1: true, 2: true, 3: true, 4: true, 5: true}
 	f.docs = 50
 	f.jogador.position = f._saida
 	await t.create_timer(1.2).timeout
