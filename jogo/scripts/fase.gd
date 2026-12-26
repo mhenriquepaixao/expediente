@@ -10,6 +10,7 @@ extends Node2D
 ##   1 2 3 tarefas   A bebedouro (salva)   S início   F ponto (saída)
 ##   h RH  g financeiro  k contador (colegas)   x boleto  z leão do imposto   4 5 tarefas
 ##   s cofre  w estante  m mural   n freira que abençoa
+##   u ponto onde toca uma chamada de vídeo
 ##   D mesa   v planta   q quadro   r lousa   l luminária
 
 const T := 16
@@ -34,6 +35,12 @@ const PENSAMENTOS := [
 	"Na minha máquina funciona...", "Se ninguém ligar, eu almoço.", "É sempre o cabo.", "Será que é DNS?", "Hoje não é dia de deploy.",
 	"Fico parado que não me veem.", "Será que eu tenho cara de Rogério?", "Tá escrito MARCIO no crachá...", "Formatar resolve. Quase sempre.",
 ]
+const CHAMADAS := [
+	["chefe", "Chefe", "Você está no mudo!"], ["financeiro", "Financeiro", "Essa reunião podia ser um e-mail."],
+	["rh", "RH", "Alô? Tá me ouvindo? Alô?"], ["contador", "Contabilidade", "Sua tela não tá aparecendo!"],
+	["chefe", "Chefe (de novo)", "Era só pra saber se deu certo."],
+]
+const TOQUE := 6.0                # segundos tocando
 const ZONAS := [[0, "Recepção"], [35, "RH"], [75, "Impressoras"], [115, "Financeiro"], [155, "Copa"], [191, "Contabilidade"], [231, "Sala dos servidores"], [277, "Reta final"]]
 const CORES := ["ffffff", "f4e0f6", "e2f0ff", "dcf4e0", "fff0d0", "f6e4cc", "d8dfe0", "ffe4dc"]
 
@@ -57,6 +64,11 @@ var _tarefas: Array[Dictionary] = []
 var _colegas: Array[Dictionary] = []
 var _pontos_agua: Array[Dictionary] = []
 var _gatilhos: Array[Dictionary] = []
+var _pontos_chamada: Array[float] = []
+var _chamada: Control
+var _toca := 0.0
+var _proximo_toque := 0.0
+var _n_chamada := 0
 var _espinhos: Array[Rect2] = []
 var _saida := Vector2.ZERO
 var _renascer := Vector2.ZERO
@@ -207,6 +219,7 @@ func _montar() -> void:
 					fr.fase = self
 					fr.position = pe
 					_mundo.add_child(fr)
+				"u": _pontos_chamada.append(pe.x)
 				"R", "L": _gatilhos.append({"x": pe.x, "frente": mapa[y][x] == "L"})
 				"A": _pontos_agua.append({"s": _enfeite("bebedouro", pe, 2), "pos": pe, "ok": false})
 				"S":
@@ -355,6 +368,7 @@ func _physics_process(d: float) -> void:
 			flutuar("Hidratado! Progresso salvo", a.pos + Vector2(0, -44), Color("78c8fa"), 1.4)
 	_atualizar_colegas(d)
 	_ver_loira()
+	_ver_chamada(d)
 	if jogador.parado > 4.0:
 		jogador.parado = -3.0
 		flutuar(PENSAMENTOS.pick_random(), jogador.position + Vector2(0, -40), Color("d8ecff"), 2.2)
@@ -373,6 +387,60 @@ func _atualizar_colegas(d: float) -> void:
 			Jogo.som("papo")
 			flutuar(PAPOS[k.nome].pick_random(), k.pos + Vector2(0, -40), Color.WHITE, 1.7)
 			flutuar("+15 min", k.pos + Vector2(0, -56), Color("fa5a5a"), 1.7)
+
+## Chamada de vídeo: E atende (pontos, mas prende na reunião); ignorar custa 5 minutos.
+func _ver_chamada(d: float) -> void:
+	if _chamada == null:
+		for i in range(_pontos_chamada.size() - 1, -1, -1):
+			if jogador.position.x >= _pontos_chamada[i]:
+				_pontos_chamada.remove_at(i)
+				_abrir_chamada()
+				break
+		return
+	_toca -= d
+	_proximo_toque -= d
+	if _proximo_toque <= 0:
+		_proximo_toque = 1.9
+		Jogo.som("chamada")
+	_chamada.position.x = sin(_t * 45) * 1.5 if fmod(_t, 0.9) < 0.35 else 0.0
+	var quem: Array = CHAMADAS[(_n_chamada - 1) % CHAMADAS.size()]
+	if Input.is_action_just_pressed("agir") and not _perto_de_tarefa():
+		_fechar_chamada()
+		minutos += 10
+		jogador.preso = 1.8
+		pontuar(150, jogador.position + Vector2(0, -36))
+		flutuar(quem[2], jogador.position + Vector2(0, -54), Color("bfe0ff"), 2.2)
+	elif _toca <= 0:
+		_fechar_chamada()
+		minutos += 5
+		flutuar("Chamada perdida: +5 min", jogador.position + Vector2(0, -44), Color("fa5a5a"), 1.8)
+
+func _abrir_chamada() -> void:
+	var quem: Array = CHAMADAS[_n_chamada % CHAMADAS.size()]
+	_n_chamada += 1
+	_toca = TOQUE
+	_proximo_toque = 0
+	_chamada = Control.new()
+	_hud.add_child(_chamada)
+	_chamada.add_child(Jogo.painel(Rect2(306, 28, 168, 56)))
+	var s := Jogo.sprite(quem[0], 2)
+	s.position = Vector2(326, 57)
+	s.scale = Vector2(1.4, 1.4)
+	_chamada.add_child(s)
+	_no(_chamada, quem[1], 13, Rect2(344, 31, 128, 18), Color("ffce46"))
+	_no(_chamada, "está ligando...", 10, Rect2(344, 47, 128, 16))
+	_no(_chamada, "Tarefa: atender" if DisplayServer.is_touchscreen_available() else "E: atender", 11, Rect2(344, 63, 128, 16), Color("8fe0a8"))
+
+func _fechar_chamada() -> void:
+	_chamada.queue_free()
+	_chamada = null
+	Jogo.som("desligou")
+
+func _perto_de_tarefa() -> bool:
+	for tf in _tarefas:
+		if not feitas.has(tf.n) and absf(tf.pos.x - jogador.position.x) < 30 and absf(tf.pos.y - jogador.position.y) < 30:
+			return true
+	return false
 
 ## Aciona a loira quando o Marcio passa por um R ou L do mapa.
 func _ver_loira() -> void:
@@ -426,7 +494,7 @@ func _interagir() -> void:
 			continue
 		tf.ex.position.y = tf.pos.y - 72 + sin(_t * 5) * 3
 		if absf(tf.pos.x - jogador.position.x) < 30 and absf(tf.pos.y - jogador.position.y) < 30 and jogador.is_on_floor():
-			_dica.text = "Aperte E: %s" % ACOES[tf.n]
+			_dica.text = "Aperte %s: %s" % ["Tarefa" if DisplayServer.is_touchscreen_available() else "E", ACOES[tf.n]]
 			_dica.visible = true
 			if Input.is_action_just_pressed("agir"):
 				_abrir_tarefa(tf)

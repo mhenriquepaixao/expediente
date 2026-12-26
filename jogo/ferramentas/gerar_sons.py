@@ -21,6 +21,14 @@ bc=np.zeros(int(SR*1.6))
 for i,f in enumerate((784,988,1175,1568)):
     x=sino(f); p0=int(SR*.11*i); bc[p0:p0+len(x)]+=x
 sv('bencao',bc)
+# toque original de chamada de video: "marimba" macia com eco
+def mar(f,t=.55,v=.3):
+    n=int(SR*t); k=np.arange(n)/SR; return (np.sin(2*np.pi*f*k)*np.exp(-k*7)+.35*np.sin(2*np.pi*f*4*k)*np.exp(-k*22))*np.minimum(1,k*400)*v
+ch=np.zeros(int(SR*1.9))
+for b,n in ((0,74),(1,69),(2,78),(3.5,76),(4.5,69),(6,81),(7,78)):
+    for eco,g in ((0,1),(.19,.28)):
+        x=mar(440*2**((n-69)/12))*g; p0=int(SR*(b*.13+eco)); ch[p0:p0+len(x)]+=x
+sv('chamada',ch); sv('desligou',c([sq(620,620,.1,.18,.25),sq(440,440,.16,.18,.25)]))
 B=.2; m=lambda n:440*2**((n-69)/12)
 seq=[(48,[72,0,76,79,0,76,72,0]),(45,[69,0,72,76,0,81,79,76]),(50,[74,77,0,81,0,77,74,0]),(43,[71,0,74,79,77,0,74,71]),
      (48,[76,0,79,84,0,79,76,79]),(45,[81,79,76,0,72,0,76,0]),(50,[77,0,74,0,81,77,74,72]),(43,[71,74,79,0,83,79,0,0])]

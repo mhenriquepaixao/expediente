@@ -33,6 +33,8 @@ O=0
 p(42,1,'R'); p(156,1,'R'); p(212,1,'R'); p(296,1,'L')
 # Freiras: passeiam e abencoam
 for x in (30,102,138,181,220,274,302): p(x,1,'n')
+# Chamadas de video surpresa
+for x in (25,130,187,240,285): p(x,2,'u')
 # decoracao de parede
 for i,x in enumerate(range(10,W-4,10)): p(x,10,'q' if i%2 else 'r')
 p(50,10,'m')

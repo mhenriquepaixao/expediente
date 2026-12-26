@@ -12,7 +12,7 @@ const BOTOES := {
 	"cima": JOY_BUTTON_DPAD_UP, "baixo": JOY_BUTTON_DPAD_DOWN,
 	"pular": JOY_BUTTON_A, "correr": JOY_BUTTON_X, "agir": JOY_BUTTON_B, "pausa": JOY_BUTTON_START,
 }
-const SONS := ["pulo", "documento", "pisao", "dano", "cafe", "caixa", "tecla", "erro", "papo", "tarefa", "agua", "perdeu", "vitoria", "rogerio", "bencao"]
+const SONS := ["pulo", "documento", "pisao", "dano", "cafe", "caixa", "tecla", "erro", "papo", "tarefa", "agua", "perdeu", "vitoria", "rogerio", "bencao", "chamada", "desligou"]
 
 var _sons := {}
 var _vozes: Array[AudioStreamPlayer] = []
