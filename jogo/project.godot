@@ -1,0 +1,34 @@
+config_version=5
+
+[application]
+config/name="Expediente"
+config/description="Um dia de trabalho em forma de jogo de plataforma"
+run/main_scene="res://cenas/menu.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://arte/icone.png"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.15, 0.12, 0.19, 1)
+
+[autoload]
+Jogo="*res://scripts/jogo.gd"
+
+[display]
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[gui]
+theme/custom_font="res://fontes/jersey10.woff2"
+
+[layer_names]
+2d_physics/layer_1="cenario"
+2d_physics/layer_2="jogador"
+2d_physics/layer_3="inimigos"
+
+[rendering]
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+2d/snap/snap_2d_transforms_to_pixel=true
