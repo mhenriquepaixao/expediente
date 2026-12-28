@@ -70,6 +70,15 @@ func _physics_process(d: float) -> void:
 		else:
 			j.ferir(position.x)
 
+## A Nelci varre os bugs do caminho.
+func varrer() -> void:
+	vivo = false
+	Jogo.som("pisao", 1.4)
+	var tw := create_tween()
+	tw.tween_property(_sp, "rotation", TAU, 0.35)
+	tw.parallel().tween_property(_sp, "scale", Vector2(0.1, 0.1), 0.35)
+	tw.tween_callback(queue_free)
+
 func _pisado(j: Jogador) -> void:
 	vivo = false
 	j.quicar()

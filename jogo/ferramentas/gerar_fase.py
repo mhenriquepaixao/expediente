@@ -32,9 +32,11 @@ p(197,1,'A'); buraco(201,214); lin(202,206,2,'='); lin(208,212,3,'='); lin(203,2
 O=0
 p(42,1,'R'); p(156,1,'R'); p(212,1,'R'); p(296,1,'L')
 # Freiras: passeiam e abencoam
-for x in (30,102,138,181,220,274,302): p(x,1,'n')
+for x in (30,97,138,163,220,274,308): p(x,1,'n')
 # Chamadas de video surpresa
 for x in (25,130,187,240,285): p(x,2,'u')
+# Nelci, da limpeza
+for x in (110,176,299): p(x,1,'N')
 # decoracao de parede
 for i,x in enumerate(range(10,W-4,10)): p(x,10,'q' if i%2 else 'r')
 p(50,10,'m')

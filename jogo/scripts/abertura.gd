@@ -139,6 +139,12 @@ func _quarto_andar() -> void:
 	p.frame = 1
 	_enfeite("planta", 936)
 	_placa("ESPAÇO DE DESCOMPRESSÃO", 816, 142, Color("3c8a78"))
+	var ne := Nelci.new()
+	ne.position = Vector2(560, PISO)
+	ne.passeio = 90.0
+	ne.pos_jogador = func(): return Vector2(x, PISO)
+	ne.dizer = func(t: String, p: Vector2, cor: Color, dur: float): _falar(t, p, cor, dur)
+	_mundo.add_child(ne)
 	x = 60
 	_por_heroi(true)
 
@@ -364,6 +370,7 @@ func _falar(t: String, p: Vector2, cor: Color, dur: float) -> void:
 	_mundo.add_child(l)
 	var w := l.get_minimum_size().x
 	l.position = Vector2(clampf(p.x - w / 2, 6, maxf(_larg, 480) - w - 6), p.y)
+	Jogo.empilhar(l)
 	var tw := l.create_tween()
 	tw.tween_interval(dur * 0.8)
 	tw.tween_property(l, "modulate:a", 0.0, dur * 0.2)

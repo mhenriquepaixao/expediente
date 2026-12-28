@@ -112,6 +112,25 @@ def puff(c):
 folha('puff',[puff((236,120,70)),puff((90,170,150))])
 im,d=novo(52,66); r(d,2,2,48,63,(90,100,124)); r(d,5,6,20,58,(170,220,240)); r(d,27,6,20,58,(170,220,240)); d.line((8,30,20,10),fill=(230,248,255),width=2); d.line((30,30,42,10),fill=(230,248,255),width=2); r(d,22,32,2,8,INK); r(d,28,32,2,8,INK); salva('porta',contorno(im))
 
+NE=dict(pele=(206,148,108),cabelo=(60,42,40),camisa=(158,160,168),gravata=None,calca=(124,126,136))
+def nelci(p):
+    im=pessoa(p,**NE); d=ImageDraw.Draw(im); y={'idle2':1}.get(p,0)
+    r(d,6,2+y,11,3,(136,138,148)); r(d,5,4+y,13,1,(108,110,120)); r(d,3,5+y,3,4,(60,42,40))   # lenco cinza e coque
+    return im
+folha('nelci',[nelci(p) for p in('idle','idle2','run1','run3','pulo')])
+im,d=novo(32,34); A=(250,204,50); A2=(214,160,30)
+r(d,22,2,2,20,(170,120,80)); r(d,19,1,8,4,(110,170,220))                               # esfregao
+r(d,5,8,16,17,(70,74,90)); r(d,4,6,18,4,(96,100,118)); r(d,8,3,5,4,(240,240,245)); r(d,14,4,4,3,(150,200,140))   # saco de lixo cheio
+r(d,2,12,2,3,A2); r(d,1,10,3,2,INK); r(d,4,14,22,11,A); r(d,4,14,22,2,(255,230,120)); r(d,4,23,22,2,A2); r(d,12,17,6,4,(255,255,255)); r(d,14,18,2,2,(80,170,110))
+r(d,6,26,5,5,INK); r(d,19,26,5,5,INK); r(d,8,28,1,1,(200,200,210)); r(d,21,28,1,1,(200,200,210)); salva('carrinho',contorno(im))
+def lixo(k):
+    im,d=novo(12,12)
+    if k==0: d.ellipse((2,3,9,10),fill=(245,245,250)); d.line((4,5,7,7),fill=(170,170,190))
+    elif k==1: r(d,3,3,6,8,(240,240,245)); r(d,3,5,6,3,(220,80,80))
+    else: d.arc((1,0,10,10),20,170,fill=(250,210,70),width=3); r(d,1,5,2,2,(120,80,40))
+    return contorno(im)
+folha('lixo',[lixo(k) for k in range(3)])
+
 # ---- inimigos 24x24
 def bug(f):
     im,d=novo(24,24); c=(126,200,84); k=1 if f else -1

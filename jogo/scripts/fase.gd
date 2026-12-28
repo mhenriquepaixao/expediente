@@ -12,6 +12,7 @@ extends Node2D
 ##   s cofre  w estante  m mural   n freira que abençoa
 ##   u ponto onde toca uma chamada de vídeo
 ##   M recepção da Marcia
+##   N Nelci, da limpeza, com o carrinho amarelo
 ##   D mesa   v planta   q quadro   r lousa   l luminária
 
 const T := 16
@@ -234,6 +235,13 @@ func _montar() -> void:
 				"D":
 					_enfeite("mesa", pe)
 					_superficie(pe, 46, 24)
+				"N":
+					var ne := Nelci.new()
+					ne.position = pe
+					ne.pos_jogador = func(): return jogador.position
+					ne.dizer = flutuar
+					ne.fase = self
+					_mundo.add_child(ne)
 				"M":
 					_marcia = _enfeite("marcia", pe, 3)
 				"s": _enfeite("cofre", pe)
@@ -308,6 +316,8 @@ func flutuar(t: String, p: Vector2, cor := Color.WHITE, dur := 0.7) -> void:
 	l.z_index = 10
 	_mundo.add_child(l)
 	l.position = p - Vector2(l.get_minimum_size().x / 2, 8)
+	if dur > 1.0:
+		Jogo.empilhar(l)
 	var tw := l.create_tween()
 	tw.tween_property(l, "position:y", l.position.y - 18, dur)
 	tw.tween_callback(l.queue_free)

@@ -89,6 +89,8 @@ func _physics_process(d: float) -> void:
 
 	if fase.jogador.preso > 1.0: foto("pego%d" % int(fase.jogador.position.x / 800))
 	if fase.jogador.bencao > 6.3 and fase.jogador.position.x > 480: foto("freira%d" % int(fase.jogador.position.x / 640))
+	for n in fase._mundo.get_children():
+		if n is Nelci and n.position.x < 4000 and n._acena > 0.3 and n._acena < 1.6: foto("nelci%d" % int(n.position.x / 900))
 	if fase._chamada:
 		foto("chamada%d" % fase._n_chamada)
 		if fase._n_chamada == 2 and fase._toca < 4.5 and j.is_on_floor(): acao("agir", true)   # atende a segunda

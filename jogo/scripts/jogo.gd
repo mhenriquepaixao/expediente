@@ -55,6 +55,19 @@ func _input(ev: InputEvent) -> void:
 		var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
+## Sobe uma fala até ela não cobrir outra que ainda está na tela.
+func empilhar(l: Label) -> void:
+	var tam := l.get_minimum_size()
+	for tentativa in 6:
+		var livre := true
+		for o in get_tree().get_nodes_in_group("falas"):
+			if o != l and absf(o.position.y - l.position.y) < 14 and o.position.x < l.position.x + tam.x and l.position.x < o.position.x + o.size.x:
+				l.position.y = o.position.y - 15
+				livre = false
+		if livre:
+			break
+	l.add_to_group("falas")
+
 ## Nome do botão de ação: tecla E no computador, botão Tarefa na tela de toque.
 func botao_agir() -> String:
 	return "Tarefa" if DisplayServer.is_touchscreen_available() else "E"
