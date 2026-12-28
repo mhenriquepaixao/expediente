@@ -12,6 +12,7 @@ Setas ou A/D andam, Shift corre, Espaço pula, E ou Enter faz a tarefa, Esc paus
 - `scripts/jogador.gd`: velocidade, gravidade e altura do pulo (constantes no topo).
 - `scripts/fase.gd`: relógio, falas dos colegas, placas, pensamentos, setores e pontuação.
 - `scripts/freira.gd`: frases, passeio e tempo de proteção das freiras. A letra n no mapa marca onde elas ficam.
+- `scripts/abertura.gd`: chegada do Marcio (elevador, Marcia, mochila, café e descompressão), com as falas no topo.
 - `scripts/loira.gd`: velocidade, pedidos e desculpas dela. R e L no mapa marcam onde ela aparece.
 - `sons/chamada.wav`: toque da chamada de vídeo. Também pode ser trocado por outro WAV com o mesmo nome.
 - `sons/rogerio.wav`: o grito. Pode trocar por uma gravação sua, com o mesmo nome.

@@ -16,6 +16,9 @@ func _ready() -> void:
 	await t.create_timer(0.3).timeout
 	await tecla("agir")
 	await t.create_timer(0.3).timeout
+	print("abertura: ", t.current_scene.name)
+	await tecla("pausa")          # pula a abertura
+	await t.create_timer(0.8).timeout
 	print("fase aberta: ", t.current_scene is Fase)
 	await tecla("pausa")
 	print("pausou: ", t.paused)

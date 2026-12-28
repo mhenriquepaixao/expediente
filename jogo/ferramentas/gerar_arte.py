@@ -21,12 +21,14 @@ def salva(nome,im): im.save(f'{OUT}/{nome}.png')
 def esc(c,k=.78): return tuple(int(v*k) for v in c[:3])+(255,)
 
 # ---- pessoas: 24x32, olhando para a direita
-def pessoa(pose,pele=(240,190,150),cabelo=(84,52,38),camisa=(244,244,250),gravata=(42,120,190),calca=(52,62,104),oculos=False,barba=False,longo=False,caneca=False,fone=False,grito=False):
+def pessoa(pose,pele=(240,190,150),cabelo=(84,52,38),camisa=(244,244,250),gravata=(42,120,190),calca=(52,62,104),oculos=False,barba=False,longo=False,caneca=False,fone=False,grito=False,gole=False):
     im,d=novo(24,32); sap=(70,44,40)
     dy={'idle2':1,'run2':-1,'run4':-1}.get(pose,0)
     # pernas: (x,y,altura) para cada perna
     P={'run1':((6,23,5,-2),(14,23,6,2)),'run2':((9,23,7,0),(12,23,4,0)),'run3':((8,23,6,2),(12,23,5,-2)),'run4':((9,23,4,0),(12,23,7,0)),
        'pulo':((7,22,5,-1),(13,21,5,2)),'queda':((7,23,6,-1),(13,23,6,1)),'dano':((7,23,6,-2),(14,23,6,2))}.get(pose,((8,23,7,0),(13,23,7,0)))
+    if pose=='sentado':
+        r(d,8,21,10,4,calca); r(d,15,24,4,5,calca); r(d,15,29,5,2,sap); P=()
     for i,(x,y,h,dx) in enumerate(P):
         c=esc(calca) if i==0 else calca
         r(d,x,y,4,h-2,c); r(d,x+dx//2,y+h-2,4,2,c); r(d,x+dx//2,y+h,5,2,sap)
@@ -63,7 +65,8 @@ def pessoa(pose,pele=(240,190,150),cabelo=(84,52,38),camisa=(244,244,250),gravat
     elif pose in('run1','run4'): r(d,6,16+y,3,4,camisa); r(d,4,19+y,3,2,pele)
     elif pose in('run2','run3'): r(d,10,16+y,4,3,camisa); r(d,14,17+y,3,2,pele)
     else: r(d,7,16+y,3,5,esc(camisa,.92)); r(d,7,21+y,3,2,pele)
-    if caneca: r(d,17,17+y,4,4,(220,70,70)); r(d,15,18+y,3,2,pele)
+    if gole: r(d,18,10+y,4,4,(240,240,245)); r(d,16,13+y,3,3,pele)
+    elif caneca: r(d,17,17+y,4,4,(220,70,70)); r(d,15,18+y,3,2,pele)
     return contorno(im)
 poses=['idle','idle2','run1','run2','run3','run4','pulo','queda','dano']
 folha('jogador',[pessoa(p,camisa=(58,64,84),gravata=None,calca=(70,104,160),oculos=False,fone=True) for p in poses])
@@ -91,6 +94,23 @@ def freira(f):
 folha('freira',[freira(0),freira(1),freira(2)])
 im,d=novo(18,8); d.ellipse((1,1,16,6),outline=(255,226,110,255),width=2); salva('aureola',im)
 im,d=novo(7,7); r(d,3,0,1,7,(255,244,170)); r(d,0,3,7,1,(255,244,170)); r(d,2,2,3,3,(255,255,255)); salva('brilho',im)
+
+MC=dict(camisa=(58,64,84),gravata=None,calca=(70,104,160),fone=True)
+folha('sentado',[pessoa('sentado',caneca=True,**MC),pessoa('sentado',gole=True,**MC)])
+def recepcao(p):
+    im=Image.new('RGBA',(48,44),(0,0,0,0)); m=pessoa(p,pele=(214,156,116),cabelo=(66,38,34),camisa=(52,132,170),gravata=None,calca=(50,50,70),longo=True)
+    im.paste(m,(12,2),m); d=ImageDraw.Draw(im)
+    r(d,2,24,44,19,(176,122,82)); r(d,1,22,46,4,(224,176,124)); r(d,5,29,38,10,(150,100,68)); r(d,18,31,12,6,(255,206,70)); r(d,34,15,9,7,(50,50,66)); r(d,35,16,7,5,(90,150,230)); r(d,5,19,6,3,(214,60,72))
+    return contorno(im)
+folha('marcia',[recepcao('idle'),recepcao('idle2'),recepcao('pulo')])
+im,d=novo(14,18); r(d,2,3,9,13,(200,80,60)); r(d,3,1,6,3,(150,56,46)); r(d,3,9,7,5,(230,120,80)); r(d,6,10,2,1,(255,220,120)); r(d,11,5,1,9,(120,44,40)); salva('mochila',contorno(im))
+im,d=novo(40,56); r(d,2,2,36,54,(108,116,140)); r(d,5,8,30,48,(250,236,200)); r(d,8,12,24,40,(214,200,170)); r(d,5,8,3,48,(178,188,204)); r(d,32,8,3,48,(178,188,204)); r(d,2,2,36,5,(60,64,84)); r(d,11,3,18,3,(255,206,70)); salva('elevador_aberto',contorno(im))
+im,d=novo(26,44); r(d,2,2,22,40,(70,60,74)); r(d,4,4,18,10,(120,66,50)); r(d,6,6,8,5,(250,236,200)); r(d,16,6,4,2,(90,230,130)); r(d,16,9,4,2,(240,80,80)); r(d,5,16,16,11,(30,26,36)); r(d,11,16,4,3,(170,170,184)); r(d,10,22,6,5,(240,240,245)); r(d,4,30,18,10,(94,82,98)); salva('cafeteira',contorno(im))
+im,d=novo(36,22); r(d,2,2,32,4,(236,196,130)); r(d,2,5,32,1,(180,136,84)); r(d,16,6,4,12,(110,90,90)); r(d,9,18,18,2,(80,66,70)); salva('mesinha',contorno(im))
+def puff(c):
+    im,d=novo(28,18); d.ellipse((2,3,25,20),fill=c); r(d,2,12,24,5,c); d.ellipse((6,4,18,10),fill=tuple(min(255,int(v*1.25)) for v in c)); return contorno(im)
+folha('puff',[puff((236,120,70)),puff((90,170,150))])
+im,d=novo(52,66); r(d,2,2,48,63,(90,100,124)); r(d,5,6,20,58,(170,220,240)); r(d,27,6,20,58,(170,220,240)); d.line((8,30,20,10),fill=(230,248,255),width=2); d.line((30,30,42,10),fill=(230,248,255),width=2); r(d,22,32,2,8,INK); r(d,28,32,2,8,INK); salva('porta',contorno(im))
 
 # ---- inimigos 24x24
 def bug(f):

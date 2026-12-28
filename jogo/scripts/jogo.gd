@@ -12,7 +12,7 @@ const BOTOES := {
 	"cima": JOY_BUTTON_DPAD_UP, "baixo": JOY_BUTTON_DPAD_DOWN,
 	"pular": JOY_BUTTON_A, "correr": JOY_BUTTON_X, "agir": JOY_BUTTON_B, "pausa": JOY_BUTTON_START,
 }
-const SONS := ["pulo", "documento", "pisao", "dano", "cafe", "caixa", "tecla", "erro", "papo", "tarefa", "agua", "perdeu", "vitoria", "rogerio", "bencao", "chamada", "desligou"]
+const SONS := ["pulo", "documento", "pisao", "dano", "cafe", "caixa", "tecla", "erro", "papo", "tarefa", "agua", "perdeu", "vitoria", "rogerio", "bencao", "chamada", "desligou", "ding", "elevador"]
 
 var _sons := {}
 var _vozes: Array[AudioStreamPlayer] = []
@@ -54,6 +54,14 @@ func _input(ev: InputEvent) -> void:
 	if ev.is_action_pressed("tela_cheia"):
 		var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+## Nome do botão de ação: tecla E no computador, botão Tarefa na tela de toque.
+func botao_agir() -> String:
+	return "Tarefa" if DisplayServer.is_touchscreen_available() else "E"
+
+func calar() -> void:
+	for v in _vozes:
+		v.stop()
 
 func som(nome: String, tom := 1.0) -> void:
 	_i = (_i + 1) % _vozes.size()

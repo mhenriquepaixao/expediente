@@ -11,6 +11,7 @@ extends Node2D
 ##   h RH  g financeiro  k contador (colegas)   x boleto  z leão do imposto   4 5 tarefas
 ##   s cofre  w estante  m mural   n freira que abençoa
 ##   u ponto onde toca uma chamada de vídeo
+##   M recepção da Marcia
 ##   D mesa   v planta   q quadro   r lousa   l luminária
 
 const T := 16
@@ -69,6 +70,8 @@ var _chamada: Control
 var _toca := 0.0
 var _proximo_toque := 0.0
 var _n_chamada := 0
+var _marcia: Sprite2D
+var _falou_marcia := false
 var _espinhos: Array[Rect2] = []
 var _saida := Vector2.ZERO
 var _renascer := Vector2.ZERO
@@ -231,6 +234,8 @@ func _montar() -> void:
 				"D":
 					_enfeite("mesa", pe)
 					_superficie(pe, 46, 24)
+				"M":
+					_marcia = _enfeite("marcia", pe, 3)
 				"s": _enfeite("cofre", pe)
 				"w": _enfeite("estante", pe)
 				"m": _enfeite("mural", pe - Vector2(8, 0))
@@ -369,6 +374,11 @@ func _physics_process(d: float) -> void:
 	_atualizar_colegas(d)
 	_ver_loira()
 	_ver_chamada(d)
+	if _marcia:
+		_marcia.frame = 2 if absf(_marcia.position.x - jogador.position.x) < 50 else int(_t * 2) % 2
+		if not _falou_marcia and _t > 0.4 and absf(_marcia.position.x - jogador.position.x) < 45:
+			_falou_marcia = true
+			flutuar("Corre, Marcio, que hoje tá cheio!", _marcia.position + Vector2(24, -34), Color("bfe0ff"), 2.4)
 	if jogador.parado > 4.0:
 		jogador.parado = -3.0
 		flutuar(PENSAMENTOS.pick_random(), jogador.position + Vector2(0, -40), Color("d8ecff"), 2.2)

@@ -78,12 +78,12 @@ const ro=new ResizeObserver(medir);ro.observe(tela);medir();
 if(document.fullscreenEnabled){$('cheia').hidden=false;$('cheia').onclick=()=>$('palco').requestFullscreen().then(()=>tela.focus()).catch(()=>{$('cheia').hidden=true})}
 
 // O motor vem em três partes (limite de tamanho por arquivo) e é remontado aqui.
-const TOTAL=38358548;let lido=0;
+const TOTAL=38457268;let lido=0;
 const baixar=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const l=r.body.getReader(),p=[];
  for(;;){const{done,value}=await l.read();if(done)break;p.push(value);lido+=value.length;botao.textContent=`Carregando ${Math.min(99,Math.floor(lido/TOTAL*100))}%`}return new Blob(p)};
 const falhou=e=>{console.error(e);botao.disabled=false;botao.textContent='Falhou. Tentar de novo';botao.onclick=()=>location.reload()};
 if(!isSecureContext)botao.textContent='Precisa de HTTPS';
-else Promise.all(['motor0.wasm','motor1.wasm','motor2.wasm','jogo.pck?v=5'].map(baixar)).then(p=>{
+else Promise.all(['motor0.wasm','motor1.wasm','motor2.wasm','jogo.pck?v=6'].map(baixar)).then(p=>{
  const arq={'jogo.wasm':new Blob(p.slice(0,3),{type:'application/wasm'}),'jogo.pck':p[3]},original=window.fetch;
  window.fetch=(u,o)=>{const n=String(u.url||u).split('/').pop().split('?')[0];return arq[n]?Promise.resolve(new Response(arq[n],{headers:{'Content-Type':arq[n].type||'application/octet-stream'}})):original(u,o)};
  botao.disabled=false;botao.textContent='Jogar';

@@ -67,6 +67,6 @@ func _process(d: float) -> void:
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev.is_action_pressed("pular") or ev.is_action_pressed("agir"):
 		Jogo.som("tarefa")
-		get_tree().change_scene_to_file("res://cenas/fase.tscn")
+		get_tree().change_scene_to_file("res://cenas/abertura.tscn")
 	elif ev.is_action_pressed("pausa") and not OS.has_feature("web"):
 		get_tree().quit()
